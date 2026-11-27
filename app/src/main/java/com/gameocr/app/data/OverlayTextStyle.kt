@@ -18,7 +18,7 @@ data class OverlayTextStyle(
     val letterSpacingEm: Float = 0f,
     val lineSpacingMultiplier: Float = 1f,
     val alignment: OverlayTextAlignment = OverlayTextAlignment.START,
-    val strokeEnabled: Boolean = false,
+    val strokeEnabled: Boolean = true,
     val strokeWidthDp: Float = 1.5f,
     val strokeColor: Int = 0xFF000000.toInt(),
     val shadowEnabled: Boolean = false,

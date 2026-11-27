@@ -4775,6 +4775,7 @@ fun SettingsScreen(
             }
 
             item(key = SectionKeys.TTS) {
+                if (developerOptionsEnabled) {
                 SettingsSearchTarget(searchTargetRegistry, *SEARCH_TARGET_TTS) {
                     SectionCard(title = stringResource(R.string.settings_section_tts)) {
                         TtsSettings(
@@ -5045,6 +5046,7 @@ fun SettingsScreen(
                             onMimoVoiceSampleUriChange = { ttsMimoVoiceSampleUri = it },
                         )
                     }
+                }
                 }
             }
 
@@ -5651,6 +5653,7 @@ fun SettingsScreen(
             }
 
             item(key = SectionKeys.ASR) {
+                if (developerOptionsEnabled) {
                 SettingsSearchTarget(searchTargetRegistry, *SEARCH_TARGET_ASR) {
                 AsrSettingsSection(
                     advancedExpanded = asrAdvancedExpanded,
@@ -5687,6 +5690,7 @@ fun SettingsScreen(
                         )
                     },
                 )
+                }
                 }
             }
 
@@ -5982,6 +5986,7 @@ fun SettingsScreen(
 
             // —— 划词翻译 ——
             item(key = SectionKeys.WORD_SELECT) {
+                if (developerOptionsEnabled) {
             SettingsSearchTarget(searchTargetRegistry, *SEARCH_TARGET_WORD_SELECT) {
             SectionCard(title = stringResource(R.string.settings_section_word_select)) {
                 SwitchRow(
@@ -6037,6 +6042,7 @@ fun SettingsScreen(
                 ) {
                     floatingWindowAutoHideWhenObstructing = it
                     launchSettingsWrite { viewModel.saveFloatingWindowAutoHideWhenObstructing(it) }
+                }
                 }
             }
             }
@@ -6152,6 +6158,7 @@ fun SettingsScreen(
 
             // —— 输入翻译 ——
             item(key = SectionKeys.INPUT_TRANSLATION) {
+                if (developerOptionsEnabled) {
             SettingsSearchTarget(
                 searchTargetRegistry,
                 R.string.settings_search_item_input_translation,
@@ -6222,12 +6229,14 @@ fun SettingsScreen(
                         )
                     )
                 }
+                }
             }
             }
             }
 
             // —— 循环触发器 ——
             item(key = SectionKeys.TRIGGER) {
+                if (developerOptionsEnabled) {
             SettingsSearchTarget(searchTargetRegistry, *SEARCH_TARGET_TRIGGER) {
             SectionCard(title = stringResource(R.string.settings_section_trigger)) {
                 SettingsSearchTarget(
@@ -6432,6 +6441,7 @@ fun SettingsScreen(
                 }
                 }
                 }
+                }
             }
 
             // —— 悬浮按钮 ——
@@ -6440,6 +6450,7 @@ fun SettingsScreen(
             }
 
             item(key = SectionKeys.GESTURES) {
+                if (developerOptionsEnabled) {
                 SettingsSearchTarget(searchTargetRegistry, *SEARCH_TARGET_GESTURES) {
                     GestureSettingsOverview(
                         globalGesturesEnabled = gestureUi.globalEnabled,
@@ -6452,6 +6463,7 @@ fun SettingsScreen(
                         },
                         onOpen = { page -> floatingSettingsPage = page },
                     )
+                }
                 }
             }
 
@@ -6555,6 +6567,7 @@ fun SettingsScreen(
             }
 
             item(key = SectionKeys.NETWORK) {
+                if (developerOptionsEnabled) {
             SettingsSearchTarget(searchTargetRegistry, *SEARCH_TARGET_NETWORK) {
             SectionCard(title = stringResource(R.string.settings_section_network)) {
                 SettingsSearchTarget(searchTargetRegistry, R.string.settings_search_item_api_timeout) {
@@ -6711,6 +6724,7 @@ fun SettingsScreen(
                             },
                         )
                     }
+                }
                 }
             }
 

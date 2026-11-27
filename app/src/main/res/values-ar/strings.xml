@@ -13,7 +13,7 @@
     <string name="a11y_floating_mode_loop_stopped">وضع ترجمة التكرار، متوقف</string>
     <string name="a11y_floating_mode_word_select">وضع ترجمة تحديد الكلمات</string>
     <string name="a11y_summary">اختصارات مترجم الشاشة</string>
-    <string name="app_name">مترجم الشاشة</string>
+    <string name="app_name">BESO_translator</string>
     <string name="baidu_endpoint_accurate_basic_name">دقيق (بدون موقع)</string>
     <string name="baidu_endpoint_accurate_name">دقيق + موقع</string>
     <string name="baidu_endpoint_general_basic_name">قياسي (بدون موقع)</string>

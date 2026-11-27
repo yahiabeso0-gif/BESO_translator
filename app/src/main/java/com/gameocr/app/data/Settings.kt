@@ -292,9 +292,9 @@ data class Settings(
      */
     val customBorderStyle: BorderStyle = BorderStyle.SOLID,
     /** 译文允许换行（关闭后强制单行，可能横向溢出但更紧凑）。 */
-    val overlayAllowWrap: Boolean = true,
+    val overlayAllowWrap: Boolean = false,
     /** 启用碰撞检测：上下左右四个方向都避免遮挡其它原文 box。 */
-    val overlayAvoidCollision: Boolean = true,
+    val overlayAvoidCollision: Boolean = false,
     /**
      * API 请求超时（秒），同时作用于 OCR（百度 / 腾讯）和翻译（OpenAI / DeepL）。
      * connect/read/write/call 都用这个值（call 是总超时上限）。
@@ -309,7 +309,7 @@ data class Settings(
      * 阈值由 [mergeStrength] 选择：保守 / 标准 / 激进。悬浮窗口还可选择“全部”，
      * 将当前画面的最终 OCR 结果组成一个翻译单元；Blocks 始终忽略该专用档位。
      */
-    val mergeAdjacentBlocks: Boolean = true,
+    val mergeAdjacentBlocks: Boolean = false,
     /** 合并相邻 box 的强度档位，仅在 [mergeAdjacentBlocks] = true 时生效。 */
     val mergeStrength: MergeStrength = MergeStrength.STANDARD,
     /**
@@ -651,8 +651,8 @@ data class TranslationPreset(
     val overlayFontDisplayName: String = "",
     val overlayOffsetX: Int = 0,
     val overlayOffsetY: Int = 0,
-    val overlayAllowWrap: Boolean = true,
-    val overlayAvoidCollision: Boolean = true,
+    val overlayAllowWrap: Boolean = false,
+    val overlayAvoidCollision: Boolean = false,
     val streamingTranslate: Boolean = true,
     @JsonNames("retryEmptyTranslation")
     val retryFailedTranslation: Boolean = false,
@@ -678,7 +678,7 @@ data class TranslationPreset(
     val paddleModelVersion: PaddleModelVersion = PaddleModelVersion.V5_MOBILE,
     val paddleDetectionProfile: PaddleDetectionProfile = PaddleDetectionProfile.FAST,
     val apiTimeoutSeconds: Int = 30,
-    val mergeAdjacentBlocks: Boolean = true,
+    val mergeAdjacentBlocks: Boolean = false,
     val mergeStrength: MergeStrength = MergeStrength.STANDARD,
     val textOrientationAutoDetect: Boolean = true,
     val captureContentOrientation: CaptureContentOrientation = CaptureContentOrientation.AUTO,

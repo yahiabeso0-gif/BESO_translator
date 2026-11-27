@@ -1675,6 +1675,28 @@ class OverlayManager(
                         minHeight = logicalH
                         setPadding(8, 4, 8, 4)
                     }
+                    if (dimBackgroundEnabled && adaptiveStyle == null && presentationRotation == 0) {
+                        // Screen Translate anchoring: the slot is fixed to the source box and
+                        // the font shrinks to fit, instead of the text drifting into
+                        // neighbors or hugging the screen edge.
+                        setSingleLine(true)
+                        maxLines = 1
+                        ellipsize = android.text.TextUtils.TruncateAt.END
+                        marqueeRepeatLimit = 0
+                        isSelected = false
+                        isFocusable = false
+                        isFocusableInTouchMode = false
+                        maxWidth = Int.MAX_VALUE
+                        gravity = Gravity.CENTER
+                        setPadding(2, 0, 2, 0)
+                        androidx.core.widget.TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(
+                            this,
+                            8,
+                            blockTextSizeSp.toInt().coerceAtLeast(10),
+                            1,
+                            TypedValue.COMPLEX_UNIT_SP,
+                        )
+                    }
                 }
             }
             if (presentationRotation != 0) {
@@ -1708,6 +1730,8 @@ class OverlayManager(
                     adaptiveSize.width
                 } else if (isVertical) {
                     verticalSlotForLayout?.width ?: FrameLayout.LayoutParams.WRAP_CONTENT
+                } else if (dimBackgroundEnabled) {
+                    logicalW.coerceAtLeast(1)
                 } else {
                     FrameLayout.LayoutParams.WRAP_CONTENT
                 },
@@ -1717,6 +1741,8 @@ class OverlayManager(
                     adaptiveSize.height
                 } else if (isVertical) {
                     verticalHeightForLayout.coerceAtLeast(1)
+                } else if (dimBackgroundEnabled) {
+                    logicalH.coerceAtLeast(8)
                 } else {
                     FrameLayout.LayoutParams.WRAP_CONTENT
                 }

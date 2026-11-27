@@ -28,6 +28,14 @@ internal fun translationBlockInteractionPlan(
         windowFocusable = false,
         useDecorViewActionModeHost = false,
     )
+
+    TranslationBlockInteractionMode.TAP_TO_DISMISS -> TranslationBlockInteractionPlan(
+        enableNativeTextSelection = false,
+        enableSelectedTextSpeech = false,
+        openCopyPanelOnBlockTap = false,
+        windowFocusable = false,
+        useDecorViewActionModeHost = false,
+    )
 }
 
 internal fun isTranslationBlockTextActionable(text: String?): Boolean =

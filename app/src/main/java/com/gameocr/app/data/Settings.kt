@@ -121,8 +121,10 @@ data class Settings(
     val ttsMimoVoiceSampleUri: String = "builtin:mimo_voice_reference_1",
     val renderMode: RenderMode = RenderMode.BLOCKS,
     val translationBlockInteractionMode: TranslationBlockInteractionMode =
-        TranslationBlockInteractionMode.COPY_BUTTON,
+        TranslationBlockInteractionMode.TAP_TO_DISMISS,
     val overlayPlacement: OverlayPlacement = OverlayPlacement.OVERLAP,
+    /** Full-screen result page: frozen frame + dimmed backdrop + top bar (Screen Translate style). */
+    val dimOverlayBackgroundEnabled: Boolean = true,
     val overlayTheme: OverlayTheme = OverlayTheme.CLASSIC_DARK,
     /** CUSTOM 主题用：ARGB int，比如 0xE6000000.toInt() 半透明黑。 */
     val customBgColor: Int = 0xE6000000.toInt(),
@@ -633,7 +635,7 @@ data class TranslationPreset(
     val preprocess: PreprocessOptions = PreprocessOptions(),
     val renderMode: RenderMode = RenderMode.BLOCKS,
     val translationBlockInteractionMode: TranslationBlockInteractionMode =
-        TranslationBlockInteractionMode.COPY_BUTTON,
+        TranslationBlockInteractionMode.TAP_TO_DISMISS,
     val overlayPlacement: OverlayPlacement = OverlayPlacement.OVERLAP,
     val overlayStyleMode: OverlayStyleMode = OverlayStyleMode.FIXED,
     val overlayTheme: OverlayTheme = OverlayTheme.CLASSIC_DARK,
@@ -1872,6 +1874,8 @@ enum class TranslationBlockInteractionMode {
     COPY_BUTTON,
     /** 点击译文块打开可选择局部文字、也可整段复制的结果浮层。 */
     OPEN_COPY_PANEL,
+    /** 点按屏幕任意位置直接关闭译文（仿 Screen Translate）。 */
+    TAP_TO_DISMISS,
 }
 
 /** 悬浮窗口（[RenderMode.FLOATING_WINDOW]）的内容形态。 */

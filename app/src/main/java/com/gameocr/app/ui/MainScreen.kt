@@ -906,6 +906,8 @@ fun MainScreen(
                 },
             )
 
+            // Simple home: preset carousel hidden by default; Developer mode re-enables it.
+            if (appSettings?.developerOptionsEnabled == true) {
             // 预设：独立卡片，位于截屏/图库翻转卡下方；横向 3D 轮播停稳 600ms 后自动应用。
             PresetCarouselCard(
                 modifier = Modifier.padding(horizontal = MainScreenHorizontalPadding),
@@ -938,6 +940,7 @@ fun MainScreen(
                     }
                 },
             )
+            }
 
             // 截屏区域入口暂时隐藏；按产品要求保留完整代码，便于后续恢复。
             /* BEGIN_DISABLED_SCREENSHOT_REGION
@@ -974,6 +977,8 @@ fun MainScreen(
             }
             END_DISABLED_SCREENSHOT_REGION */
 
+            // Simple home: system-compat card hidden by default; Developer mode re-enables it.
+            if (appSettings?.developerOptionsEnabled == true) {
             // 系统兼容：自启动、电池白名单、无障碍各一行。完成的项显示绿色标签且不可点；
             // 自启动没有公开 API 可探测，始终保留箭头可点。
             ActionCard(title = stringResource(R.string.main_section_rom_guide), listStyle = true) {
@@ -1046,6 +1051,7 @@ fun MainScreen(
                         }
                     },
                 )
+            }
             }
 
             // 关于：放在主屏底部，方便用户一眼看到版本号 / GitHub

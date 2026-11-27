@@ -178,9 +178,9 @@ class SettingsDefaultsTest {
     }
 
     @Test
-    fun translationBlocks_defaultToVisibleCopyButtons() {
+    fun translationBlocks_defaultToTapToDismiss() {
         assertEquals(
-            TranslationBlockInteractionMode.COPY_BUTTON,
+            TranslationBlockInteractionMode.TAP_TO_DISMISS,
             Settings().translationBlockInteractionMode,
         )
     }

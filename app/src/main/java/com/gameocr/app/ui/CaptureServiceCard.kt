@@ -281,11 +281,13 @@ internal fun CaptureServiceCard(
                             Text(stringResource(R.string.main_action_grant_overlay_first))
                         }
                     } else {
-                        Button(modifier = Modifier.fillMaxWidth().height(56.dp), onClick = onStart) {
+                        Button(modifier = Modifier.fillMaxWidth().height(72.dp), onClick = onStart) {
                             Icon(Icons.Default.PlayArrow, contentDescription = null)
                             Text(
                                 stringResource(R.string.main_action_start_format, modeLabel),
                                 modifier = Modifier.padding(start = 8.dp),
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
                             )
                         }
                     }

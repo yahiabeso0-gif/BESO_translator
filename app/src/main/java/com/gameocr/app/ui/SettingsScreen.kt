@@ -666,7 +666,7 @@ fun SettingsScreen(
     var ttsMimoVoiceDesignMessage by remember { mutableStateOf<String?>(null) }
     var renderMode by remember { mutableStateOf(RenderMode.BLOCKS) }
     var translationBlockInteractionMode by remember {
-        mutableStateOf(TranslationBlockInteractionMode.COPY_BUTTON)
+        mutableStateOf(TranslationBlockInteractionMode.TAP_TO_DISMISS)
     }
     var floatingWindowContentMode by remember {
         mutableStateOf(com.gameocr.app.data.FloatingWindowContentMode.SRC_AND_DST)
@@ -5831,6 +5831,8 @@ fun SettingsScreen(
                             R.string.settings_translation_block_interaction_copy_button,
                         TranslationBlockInteractionMode.OPEN_COPY_PANEL to
                             R.string.settings_translation_block_interaction_open_panel,
+                        TranslationBlockInteractionMode.TAP_TO_DISMISS to
+                            R.string.settings_translation_block_interaction_tap_dismiss,
                     )
                     SettingsChoiceRow(modifier = Modifier.fillMaxWidth()) {
                         translationBlockCopyOptions.forEachIndexed { index, (mode, labelRes) ->
@@ -5847,10 +5849,13 @@ fun SettingsScreen(
                     }
                     Text(
                         stringResource(
-                            if (translationBlockInteractionMode == TranslationBlockInteractionMode.COPY_BUTTON) {
-                                R.string.settings_translation_block_interaction_copy_button_hint
-                            } else {
-                                R.string.settings_translation_block_interaction_open_panel_hint
+                            when (translationBlockInteractionMode) {
+                                TranslationBlockInteractionMode.COPY_BUTTON ->
+                                    R.string.settings_translation_block_interaction_copy_button_hint
+                                TranslationBlockInteractionMode.OPEN_COPY_PANEL ->
+                                    R.string.settings_translation_block_interaction_open_panel_hint
+                                TranslationBlockInteractionMode.TAP_TO_DISMISS ->
+                                    R.string.settings_translation_block_interaction_tap_dismiss_hint
                             },
                         ),
                         style = MaterialTheme.typography.bodySmall,

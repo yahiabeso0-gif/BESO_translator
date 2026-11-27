@@ -3117,6 +3117,20 @@ class CaptureService : Service() {
                     "floating window preserved during capture and masked bounds=$captureMask"
                 )
             }
+            // Freeze the captured frame for the dimmed result page (single-shot only).
+            val frozenSource = full
+            if (loopMode) {
+                withContext(Dispatchers.Main) { overlay?.setFrozenFrame(null) }
+            } else if (frozenSource != null) {
+                val sourceConfig = frozenSource.config
+                val frozenConfig = if (sourceConfig == null || sourceConfig == Bitmap.Config.HARDWARE) {
+                    Bitmap.Config.ARGB_8888
+                } else {
+                    sourceConfig
+                }
+                val frozen = runCatching { frozenSource.copy(frozenConfig, false) }.getOrNull()
+                withContext(Dispatchers.Main) { overlay?.setFrozenFrame(frozen) }
+            }
             val fullStats = sampleBitmapFrameStats(full)
             logVerticalDiag(
                 diagId,
@@ -6092,6 +6106,7 @@ class CaptureService : Service() {
                 avoidCollision = effectiveOverlaySettings.overlayAvoidCollision
                 updateDictionaryTapLookupEnabled(settings.dictionaryTapLookupEnabled)
                 translationBlockInteractionMode = settings.translationBlockInteractionMode
+                dimBackgroundEnabled = settings.dimOverlayBackgroundEnabled
                 translationBlockSelectionSpeechAction = wordSelectTtsAction(
                     settings = settings,
                     diagId = captureSequence.get(),

@@ -1542,6 +1542,8 @@
     <string name="settings_translation_block_interaction_label">نسخ كتلة الترجمة</string>
     <string name="settings_translation_block_interaction_open_panel">انقر لتحديد</string>
     <string name="settings_translation_block_interaction_open_panel_hint">انقر على كتلة ترجمة لفتح لوحة حيث يمكنك تحديد جزء من النص أو نسخ المصدر أو الترجمة بالكامل.</string>
+    <string name="settings_translation_block_interaction_tap_dismiss">اضغط في أي مكان للإغلاق</string>
+    <string name="settings_translation_block_interaction_tap_dismiss_hint">ضغطة واحدة في أي مكان على الشاشة تغلق الترجمة.</string>
     <string name="settings_translation_block_interaction_vertical_help">لا تدعم كتل الترجمة العمودية تحديد النص بالضغط المطول المباشر. لنسخ النص العمودي، استخدم \"انقر للتحديد\" وانسخه من لوحة النص القابلة للتحديد.</string>
     <string name="settings_translation_context_unsupported">لا يمكن لمحرك الترجمة هذا تلقي أسماء التطبيقات أو المصطلحات. تنطبق هذه الخيارات حاليًا على ترجمة LLM المتوافقة مع OpenAI وعلى الجهاز.</string>
     <string name="settings_translation_mode">وضع الترجمة</string>

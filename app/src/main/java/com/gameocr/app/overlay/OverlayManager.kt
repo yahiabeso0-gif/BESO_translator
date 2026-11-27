@@ -108,6 +108,8 @@ class OverlayManager(
         FloatingWindowContentMode.SRC_AND_DST,
     @Volatile var translationBlockInteractionMode: TranslationBlockInteractionMode =
         TranslationBlockInteractionMode.COPY_BUTTON,
+    /** Full-screen result page: frozen frame + dimmed backdrop + top bar. Synced by CaptureService. */
+    @Volatile var dimBackgroundEnabled: Boolean = true,
     @Volatile var translationBlockSelectionSpeechAction: TtsPlaybackAction? = null,
     @Volatile var floatingWordSpeechAction: TtsPlaybackAction? = null,
     /** CUSTOM 主题的边框样式（仅 CUSTOM 主题生效）。CaptureService 同步。 */
@@ -129,6 +131,19 @@ class OverlayManager(
         if (!enabled) cancelFloatingWordLookup(dismissPreview = true)
     }
     private var blocksView: View? = null
+    private var frozenFrame: Bitmap? = null
+
+    /** Main thread only. Replaces and recycles any previous frame; rendered as the bottom backdrop layer. */
+    fun setFrozenFrame(bitmap: Bitmap?) {
+        if (frozenFrame === bitmap) return
+        frozenFrame?.let { if (!it.isRecycled) it.recycle() }
+        frozenFrame = bitmap
+    }
+
+    private fun releaseFrozenFrame() {
+        frozenFrame?.let { if (!it.isRecycled) it.recycle() }
+        frozenFrame = null
+    }
     private var blocksDialog: Dialog? = null
     private var loadingView: View? = null
     private var errorView: View? = null
@@ -1216,7 +1231,9 @@ class OverlayManager(
         val diagPrefix = diagnosticId.toDiagPrefix()
 
         val root = FrameLayout(context).apply {
-            this.alpha = if (overlayStyleMode == OverlayStyleMode.ADAPTIVE) 1f else this@OverlayManager.alpha
+            this.alpha =
+                if (overlayStyleMode == OverlayStyleMode.ADAPTIVE || dimBackgroundEnabled) 1f
+                else this@OverlayManager.alpha
         }
         val dm = context.resources.displayMetrics
         val physicalSize = physicalDisplaySize(context)
@@ -1320,7 +1337,7 @@ class OverlayManager(
                     null
                 }
                 AdaptiveRegionBackgroundMode.TRANSPARENT -> null
-                null -> themeBg()
+                null -> if (dimBackgroundEnabled) null else themeBg()
             }
             if (adaptiveStyle != null && pixelMaskPatchPipelineEnabled) {
                 blockPixelMaskFallbackBackgrounds[idx] = adaptiveFallbackBg(adaptiveStyle, block)
@@ -1733,6 +1750,10 @@ class OverlayManager(
                         "screenPos=(${location[0]},${location[1]}) measured=${view.width}x${view.height}"
                 )
             }
+        }
+        if (dimBackgroundEnabled && sourceEraseLayers.isEmpty()) {
+            addDimmedBackdrop(root)
+            root.addView(buildDimmedTopBar())
         }
         if (sourceEraseLayers.isNotEmpty()) root.background = LayerDrawable(sourceEraseLayers.toTypedArray())
         root.setOnClickListener { clear() }
@@ -2418,6 +2439,95 @@ class OverlayManager(
         clearBlockResults()
     }
 
+    /**
+     * Screen Translate style backdrop: frozen screenshot at the bottom (when available),
+     * then a 70% black dim so the original stays faintly visible under the white translation.
+     */
+    private fun addDimmedBackdrop(root: FrameLayout) {
+        var insertIndex = 0
+        val frozen = frozenFrame
+        if (frozen != null && !frozen.isRecycled) {
+            val frameView = ImageView(context).apply {
+                setImageBitmap(frozen)
+                scaleType = ImageView.ScaleType.FIT_XY
+            }
+            root.addView(
+                frameView, insertIndex++,
+                FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                ),
+            )
+        }
+        val dimView = View(context).apply { setBackgroundColor(0xB3000000.toInt()) }
+        root.addView(
+            dimView, insertIndex,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT,
+            ),
+        )
+    }
+
+    /** Dimmed result page top bar: close on the start side, settings on the end side. */
+    private fun buildDimmedTopBar(): View {
+        val density = context.resources.displayMetrics.density
+        fun dp(value: Int): Int = (value * density).toInt()
+        val bar = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(4), dp(4), dp(4), dp(4))
+        }
+        fun actionButton(iconRes: Int, descriptionRes: Int, onClick: () -> Unit) {
+            val button = ImageView(context).apply {
+                setImageResource(iconRes)
+                setColorFilter(Color.WHITE)
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(0x99000000.toInt())
+                }
+                scaleType = ImageView.ScaleType.CENTER_INSIDE
+                setPadding(dp(8), dp(8), dp(8), dp(8))
+                isClickable = true
+                isFocusable = true
+                contentDescription = context.getString(descriptionRes)
+                setOnClickListener { onClick() }
+            }
+            val lp = LinearLayout.LayoutParams(dp(40), dp(40)).apply {
+                marginStart = dp(4)
+                marginEnd = dp(4)
+            }
+            bar.addView(button, lp)
+        }
+        actionButton(android.R.drawable.ic_menu_close_clear_cancel, R.string.common_close) { clear() }
+        val spacer = View(context)
+        bar.addView(spacer, LinearLayout.LayoutParams(0, 1, 1f))
+        actionButton(android.R.drawable.ic_menu_preferences, R.string.main_settings) {
+            runCatching {
+                context.startActivity(
+                    android.content.Intent(context, com.gameocr.app.ui.MainActivity::class.java)
+                        .putExtra(
+                            com.gameocr.app.ui.MainActivity.EXTRA_START_ROUTE,
+                            com.gameocr.app.ui.MainActivity.ROUTE_SETTINGS,
+                        )
+                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+            }
+        }
+        val statusBarHeight = run {
+            val id = context.resources.getIdentifier("status_bar_height", "dimen", "android")
+            if (id > 0) context.resources.getDimensionPixelSize(id) else dp(24)
+        }
+        bar.layoutParams = FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.WRAP_CONTENT,
+        ).apply {
+            gravity = Gravity.TOP
+            topMargin = statusBarHeight
+        }
+        return bar
+    }
+
     private fun clearBlockResults() {
         dismissError()
         clearBubblePatches(restoreFallback = false)
@@ -2473,12 +2583,14 @@ class OverlayManager(
     }
 
     fun clear() {
+        releaseFrozenFrame()
         clearBlocksAndLoading()
         clearFloatingWindow()
     }
 
     /** Clears transient capture chrome while allowing a persistent floating result to stay put. */
     fun clearForCapture(preserveFloatingWindow: Boolean) {
+        releaseFrozenFrame()
         clearBlocksAndLoading()
         if (!preserveFloatingWindow) clearFloatingWindow()
         setPerformanceOverlayHiddenForCapture(hidden = true)

@@ -258,6 +258,33 @@ class FloatingButtonManager(
         autoDockHandler.removeCallbacks(autoDockRunnable)
     }
 
+    private val edgeTuckHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val edgeTuckRunnable = Runnable {
+        // 7s idle at the edge -> switch to the tucked half-hidden dock visual + standby alpha.
+        // The container position does not change; only the liquid dock rendering kicks in.
+        val v = view ?: return@Runnable
+        val params = layoutParams ?: return@Runnable
+        if (!snapToEdgeEnabled) return@Runnable
+        if (dockSide != DockSide.NONE) return@Runnable
+        if (arcMenuView != null || tourStage != TourStage.NONE) return@Runnable
+        val (screenW, _) = currentScreenSize()
+        val centerX = params.x + params.width / 2
+        setDockSide(if (centerX < screenW / 2) DockSide.LEFT else DockSide.RIGHT)
+        v.animate().alpha(0.75f).setDuration(220L).start()
+    }
+
+    private fun scheduleEdgeTuck() {
+        if (tourStage != TourStage.NONE) return
+        if (!snapToEdgeEnabled) return
+        if (dockSide != DockSide.NONE) return
+        edgeTuckHandler.removeCallbacks(edgeTuckRunnable)
+        edgeTuckHandler.postDelayed(edgeTuckRunnable, EDGE_TUCK_DELAY_MS)
+    }
+
+    private fun cancelEdgeTuck() {
+        edgeTuckHandler.removeCallbacks(edgeTuckRunnable)
+    }
+
     /** 容器是 [LiquidFloatingContainer]（FrameLayout 子类），dock 时它自己画液态尾巴 path。 */
     private val liquidView: LiquidFloatingContainer? get() = view as? LiquidFloatingContainer
     private val dockSide: LiquidFloatingContainer.DockSide
@@ -425,7 +452,7 @@ class FloatingButtonManager(
         // 启动时如果开了吸附但上次保存的位置不在边（用户上次拖到中间没吸边），自动吸一下。
         // post 到下一帧确保 view layout 完成再 snap，否则 SpringAnimation 用错的 start value 跳变。
         if (snapToEdgeEnabled) {
-            container.post { snapToEdge() }
+            container.post { snapToEdge(tuck = false) }
         }
         if (firstUseTourPending) {
             container.postDelayed(
@@ -567,6 +594,7 @@ class FloatingButtonManager(
         dismissArcMenu(restorePosition = false)
         // 必须在 dismissArcMenu 之后 cancel——dismiss 末尾会 scheduleAutoDock，否则会留下指向已销毁 view 的 runnable
         cancelAutoDock()
+        cancelEdgeTuck()
         snapAnimX?.cancel(); snapAnimX = null
         snapAnimY?.cancel(); snapAnimY = null
         loopProgressState.detach()
@@ -627,7 +655,7 @@ class FloatingButtonManager(
         if (!enabled) cancelAutoDock()  // 总开关关 → autoDock 也作废
         view ?: return  // 还没 show，只记字段
         if (prev == enabled) return
-        if (enabled) snapToEdge() else leaveDockedEdge()
+        if (enabled) snapToEdge(tuck = false) else leaveDockedEdge()
     }
 
     /** 吸附关时自动从屏幕边滑出：仅在球当前贴边 (dockSide != NONE 或 x 在边缘) 时触发。 */
@@ -672,7 +700,7 @@ class FloatingButtonManager(
      * SpringAnimation 每帧 updateViewLayout，动画结束写回 [SettingsRepository] 持久化。
      * 重复调用会取消上次动画。
      */
-    private fun snapToEdge() {
+    private fun snapToEdge(tuck: Boolean = true) {
         val v = view ?: return
         val params = layoutParams ?: return
         val density = context.resources.displayMetrics.density
@@ -701,7 +729,9 @@ class FloatingButtonManager(
             val inset = dockEdgeInsetPx.coerceAtLeast(0)
             val targetX = if (dockLeft) inset
             else (screenW - containerW - inset).coerceAtLeast(0)
-            setDockSide(if (dockLeft) DockSide.LEFT else DockSide.RIGHT)
+            // tuck=false: settle as a full circle at the edge first; edgeTuckRunnable applies
+            // the half-hidden dock visual after EDGE_TUCK_DELAY_MS of no interaction.
+            setDockSide(if (tuck) (if (dockLeft) DockSide.LEFT else DockSide.RIGHT) else DockSide.NONE)
 
             snapAnimX = SpringAnimation(FloatValueHolder(params.x.toFloat())).apply {
                 spring = SpringForce(targetX.toFloat()).apply {
@@ -714,7 +744,11 @@ class FloatingButtonManager(
                 }
                 addEndListener { _, _, _, _ ->
                     persistPositionDebounced()
-                    v.animate().alpha(0.75f).setDuration(220L).start()
+                    if (tuck) {
+                        v.animate().alpha(0.75f).setDuration(220L).start()
+                    } else {
+                        scheduleEdgeTuck()
+                    }
                 }
                 start()
             }
@@ -1242,6 +1276,7 @@ class FloatingButtonManager(
                     // 取消自动贴边倒计时 + 上次的吸边动画 + 待机透明度。**不**立即 wake——
                     // 否则长按弹菜单时球会从贴边位置缩进 8dp，视觉错位。wake 推迟到拖动开始时。
                     cancelAutoDock()
+                    cancelEdgeTuck()
                     snapAnimY?.cancel()
                     snapAnimX?.cancel()
                     v.animate().cancel()
@@ -1295,10 +1330,11 @@ class FloatingButtonManager(
                             longPressGuideView?.start()
                         } else {
                             handleTap()
+                            scheduleEdgeTuck()
                         }
                     } else if (moved) {
-                        // 拖动后松手 → 弹性吸附到最近的左/右边
-                        snapToEdge()
+                        // 拖动后松手 → 弹性吸附到最近的左/右边（先完整圆，7s 后半藏）
+                        snapToEdge(tuck = false)
                         if (tourStage == TourStage.WAITING_FOR_LONG_PRESS) {
                             v.postDelayed(
                                 {
@@ -1739,6 +1775,7 @@ class FloatingButtonManager(
     companion object {
         /** 自动贴边倒计时（ms）。固定 3s，未做成可配（产品决策）。 */
         private const val AUTO_DOCK_DELAY_MS: Long = 3000L
+        private const val EDGE_TUCK_DELAY_MS: Long = 7000L
         private const val TOUR_START_DELAY_MS: Long = 700L
         private const val TOUR_RESTART_DELAY_MS: Long = 350L
         private const val TOUR_PULSE_DURATION_MS: Long = 650L

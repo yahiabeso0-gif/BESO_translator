@@ -2467,7 +2467,7 @@ class OverlayManager(
 
     /**
      * Screen Translate style backdrop: frozen screenshot at the bottom (when available),
-     * then a 70% black dim so the original stays faintly visible under the white translation.
+     * then a light 40% black dim so the original stays clearly visible under the white translation.
      */
     private fun addDimmedBackdrop(root: FrameLayout) {
         var insertIndex = 0
@@ -2485,7 +2485,7 @@ class OverlayManager(
                 ),
             )
         }
-        val dimView = View(context).apply { setBackgroundColor(0xB3000000.toInt()) }
+        val dimView = View(context).apply { setBackgroundColor(0x66000000) }
         root.addView(
             dimView, insertIndex,
             FrameLayout.LayoutParams(
